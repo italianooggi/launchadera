@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Launchadera // Portal de Agentes y Servicios</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo-icon">🚀</span>
+        <div>
+          <h1>LAUNCHADERA</h1>
+          <p class="subtitle">Gestor de Puertos, Procesos y Seguridad GGA</p>
+        </div>
+      </div>
+      <div class="system-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="total-projects">0</span>
+          <span class="stat-label">Proyectos</span>
+        </div>
+        <div class="stat-card active-services">
+          <span class="stat-value" id="active-projects">0</span>
+          <span class="stat-label">Activos</span>
+        </div>
+        <button class="btn btn-primary" id="btn-open-register">
+          <span class="btn-icon">+</span> Registrar Proyecto
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="app-main">
+      <!-- Projects Grid -->
+      <section class="projects-section">
+        <h2>Tus Lanzaderas</h2>
+        <div class="projects-grid" id="projects-grid">
+          <!-- Las tarjetas de proyecto se inyectarán aquí por JS -->
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Escaneando el puerto de control...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Logs -->
+      <section class="logs-section" id="logs-panel">
+        <div class="logs-header">
+          <div class="logs-title">
+            <span class="terminal-dot"></span>
+            <h3>Consola de Proceso: <span id="current-log-project">Seleccioná un proyecto</span></h3>
+          </div>
+          <div class="logs-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-clear-logs">Limpiar</button>
+            <button class="btn btn-secondary btn-sm" id="btn-copy-logs">Copiar</button>
+          </div>
+        </div>
+        <div class="logs-terminal" id="terminal-output">
+          <div class="terminal-placeholder">
+            Hacé clic en "Lanzar" o seleccioná una tarjeta para ver la salida del proceso en tiempo real.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal para Registrar Proyecto -->
+  <div class="modal-backdrop" id="register-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Registrar Nuevo Repositorio</h3>
+        <button class="close-btn" id="btn-close-register">&times;</button>
+      </div>
+      <form id="register-form" class="modal-form">
+        <div class="form-group">
+          <label for="proj-path">Ruta Absoluta del Directorio:</label>
+          <input type="text" id="proj-path" required placeholder="C:\Users\Gus\Documents\projects\mi-programa">
+          <small class="form-help">Si contiene un archivo `launchadera.json` local, se importará la configuración automáticamente.</small>
+        </div>
+        <div class="form-group">
+          <label for="proj-name">Nombre del Proyecto (Opcional):</label>
+          <input type="text" id="proj-name" placeholder="Ej: Programa A">
+        </div>
+        <div class="form-group">
+          <label for="proj-port">Puerto Deseado (Opcional):</label>
+          <input type="number" id="proj-port" placeholder="Dejalo vacío para asignación automática">
+        </div>
+        <div class="form-group">
+          <label for="proj-command">Comando de Desarrollo (Opcional):</label>
+          <input type="text" id="proj-command" placeholder="Ej: pnpm run dev">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-register">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Contrato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Auditoría GGA -->
+  <div class="modal-backdrop" id="gga-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Resultado de Auditoría de Seguridad GGA</h3>
+        <button class="close-btn" id="btn-close-gga">&times;</button>
+      </div>
+      <div class="gga-summary">
+        <div class="gga-badge" id="gga-status-badge">EJECUTANDO</div>
+        <p>Proyecto: <strong id="gga-project-name">...</strong></p>
+      </div>
+      <div class="gga-log-output" id="gga-log-content">
+        <!-- Contenido de salida de validate_gga.ps1 -->
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btn-close-gga-ok">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
