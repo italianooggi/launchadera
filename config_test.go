@@ -5,7 +5,7 @@ import (
 )
 
 func TestFindFreePort(t *testing.T) {
-	port, err := FindFreePort(15000, 15050)
+	port, err := FindFreePort(15000, 15050, nil)
 	if err != nil {
 		t.Fatalf("Fallo al buscar puerto libre: %v", err)
 	}

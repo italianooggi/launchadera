@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"strings"
 	"sync"
 	"syscall"
 )
@@ -86,8 +87,12 @@ func (rp *RunningProcess) Start(projPath, cmdStr string) error {
 		return fmt.Errorf("el proceso ya se encuentra en ejecución")
 	}
 
+	// Limpieza de comandos: PowerShell 5.1 no soporta &&, lo reemplazamos por ;
+	cmdStrClean := strings.ReplaceAll(cmdStr, " && ", "; ")
+	cmdStrClean = strings.ReplaceAll(cmdStrClean, "&&", ";")
+
 	// Ejecutar en Windows usando PowerShell
-	cmd := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", cmdStr)
+	cmd := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", cmdStrClean)
 	cmd.Dir = projPath
 
 	// Capturar stdout y stderr juntos

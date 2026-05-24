@@ -22,6 +22,7 @@ func main() {
 	if err := LoadConfig(); err != nil {
 		log.Fatalf("Error crítico al cargar configuración: %v", err)
 	}
+	DeduplicatePorts()
 
 	// 2. Preparar sistema de archivos estático embebido para la interfaz Web
 	webSub, err := fs.Sub(webFiles, "web")

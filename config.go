@@ -118,7 +118,17 @@ func RegisterProject(proj *Project) error {
 
 	// Si no tiene puerto asignado, encontrar uno libre.
 	if proj.Port == 0 {
-		freePort, err := FindFreePort(3000, 4000)
+		// Recopilar puertos ya asignados a otros proyectos en el index
+		assignedPorts := make(map[int]bool)
+		globalConfig.mu.Lock()
+		for _, p := range globalConfig.Projects {
+			if p.ID != proj.ID && p.Port != 0 {
+				assignedPorts[p.Port] = true
+			}
+		}
+		globalConfig.mu.Unlock()
+
+		freePort, err := FindFreePort(3000, 4000, assignedPorts)
 		if err != nil {
 			return fmt.Errorf("no se pudo asignar un puerto automático: %w", err)
 		}
@@ -155,9 +165,12 @@ func GetProjects() []*Project {
 	return list
 }
 
-// FindFreePort busca el primer puerto libre a partir de startPort en adelante.
-func FindFreePort(startPort, endPort int) (int, error) {
+// FindFreePort busca el primer puerto libre a partir de startPort en adelante, excluyendo los puertos provistos.
+func FindFreePort(startPort, endPort int, excludePorts map[int]bool) (int, error) {
 	for port := startPort; port <= endPort; port++ {
+		if excludePorts != nil && excludePorts[port] {
+			continue
+		}
 		addr, err := net.ResolveTCPAddr("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 		if err != nil {
 			continue
@@ -195,4 +208,49 @@ func WriteLocalContract(proj *Project) error {
 		return err
 	}
 	return ioutil.WriteFile(path, data, 0644)
+}
+
+// DeduplicatePorts analiza el índice global buscando puertos duplicados y re-asigna puertos nuevos si hay conflictos.
+func DeduplicatePorts() {
+	globalConfig.mu.Lock()
+	defer globalConfig.mu.Unlock()
+
+	portsUsed := make(map[int]string) // puerto -> ID de proyecto
+	changed := false
+
+	for _, p := range globalConfig.Projects {
+		if p.Port == 0 {
+			continue
+		}
+		existingProjID, exists := portsUsed[p.Port]
+		if exists {
+			// Hay un conflicto de puertos. Encontrar un puerto libre nuevo para este proyecto
+			exclude := make(map[int]bool)
+			for port := range portsUsed {
+				exclude[port] = true
+			}
+			for _, otherP := range globalConfig.Projects {
+				exclude[otherP.Port] = true
+			}
+
+			freePort, err := FindFreePort(3000, 4000, exclude)
+			if err == nil {
+				fmt.Printf("[Launchadera] Conflicto de puertos: '%s' y '%s' en puerto %d. Re-asignando '%s' al puerto %d.\n", existingProjID, p.ID, p.Port, p.Name, freePort)
+				p.Port = freePort
+				portsUsed[freePort] = p.ID
+				changed = true
+				// Actualizar contrato local del proyecto
+				_ = WriteLocalContract(p)
+			}
+		} else {
+			portsUsed[p.Port] = p.ID
+		}
+	}
+
+	if changed {
+		// Guardar los cambios en el archivo de índice global
+		globalConfig.mu.Unlock()
+		_ = SaveConfig()
+		globalConfig.mu.Lock()
+	}
 }
