@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 )
 
@@ -153,7 +154,7 @@ func UnregisterProject(id string) error {
 	return SaveConfig()
 }
 
-// GetProjects devuelve una copia de los proyectos registrados.
+// GetProjects devuelve una copia de los proyectos registrados de forma ordenada.
 func GetProjects() []*Project {
 	globalConfig.mu.Lock()
 	defer globalConfig.mu.Unlock()
@@ -162,6 +163,12 @@ func GetProjects() []*Project {
 	for _, p := range globalConfig.Projects {
 		list = append(list, p)
 	}
+
+	// Ordenar alfabéticamente por ID para mantener orden estático en el frontend
+	sort.Slice(list, func(i, j int) bool {
+		return list[i].ID < list[j].ID
+	})
+
 	return list
 }
 

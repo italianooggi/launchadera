@@ -701,3 +701,28 @@ body {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* --- Animación de Cohete Volador --- */
+.flying-rocket {
+  position: fixed;
+  font-size: 2.5rem;
+  pointer-events: none;
+  z-index: 9999;
+  animation: fly-away 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.8));
+}
+
+@keyframes fly-away {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(-45deg);
+    opacity: 1;
+  }
+  20% {
+    transform: translate(10px, -30px) scale(1.3) rotate(-35deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(120px, -120vh) scale(2) rotate(-15deg);
+    opacity: 0;
+  }
+}

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -79,7 +80,7 @@ func GetRunningProcess(projectID string) *RunningProcess {
 }
 
 // StartProcess inicia un comando para el proyecto dado.
-func (rp *RunningProcess) Start(projPath, cmdStr string) error {
+func (rp *RunningProcess) Start(projPath, cmdStr string, port int) error {
 	rp.mu.Lock()
 	defer rp.mu.Unlock()
 
@@ -94,6 +95,7 @@ func (rp *RunningProcess) Start(projPath, cmdStr string) error {
 	// Ejecutar en Windows usando PowerShell
 	cmd := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", cmdStrClean)
 	cmd.Dir = projPath
+	cmd.Env = append(os.Environ(), fmt.Sprintf("PORT=%d", port))
 
 	// Capturar stdout y stderr juntos
 	stdoutPipe, err := cmd.StdoutPipe()

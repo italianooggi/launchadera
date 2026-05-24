@@ -145,7 +145,7 @@ function renderProjects(projects) {
           ${isRunning ? `
             <button class="btn btn-danger btn-sm" onclick="stopProject('${p.id}', event)">Detener</button>
           ` : `
-            <button class="btn btn-primary btn-sm" onclick="launchProject('${p.id}', 'dev', event)">Lanzar</button>
+            <button class="btn btn-primary btn-sm" onclick="launchProject('${p.id}', 'dev', event)">🚀 Lanzar</button>
           `}
           <button class="btn btn-warning btn-sm btn-gga" title="Ejecutar Auditoría GGA de Seguridad" onclick="runGgaAudit('${p.id}', '${p.name}', event)">
             🛡️
@@ -256,9 +256,32 @@ function formatAnsiEscapeCodes(text) {
   return escaped;
 }
 
+// Disparar animación de cohete volador
+function triggerRocketAnimation(event) {
+  if (!event || !event.clientX || !event.clientY) return;
+  
+  const rocket = document.createElement('div');
+  rocket.innerText = '🚀';
+  rocket.className = 'flying-rocket';
+  
+  // Posicionar en las coordenadas del cursor
+  rocket.style.left = `${event.clientX - 20}px`;
+  rocket.style.top = `${event.clientY - 20}px`;
+  
+  document.body.appendChild(rocket);
+  
+  // Limpiar elemento tras completar animación
+  setTimeout(() => {
+    rocket.remove();
+  }, 1200);
+}
+
 // Acciones API
 async function launchProject(id, cmdKey = 'dev', event) {
-  if (event) event.stopPropagation();
+  if (event) {
+    event.stopPropagation();
+    triggerRocketAnimation(event);
+  }
   focusProject(id, id); // Enfocar consola inmediatamente al lanzar
   
   try {
